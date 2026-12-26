@@ -11,8 +11,12 @@ def base_run(data):
 
 
 from degradation_forecast import analyze as engineering_analysis
+from telemetry_energy import analyze as timed_energy
 
 def run(data):
     """Execute core and independent engineering analyses on a shared scenario."""
     report = base_run(data)
-    return {**report, "engineering_analysis": engineering_analysis(data)}
+    report={**report, "engineering_analysis": engineering_analysis(data)}
+    if 'timed_telemetry' in data:
+        report['timed_energy']=timed_energy(data['timed_telemetry'],data.get('max_gap_seconds',120))
+    return report

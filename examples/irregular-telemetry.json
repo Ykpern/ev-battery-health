@@ -1,0 +1,12 @@
+{
+  "nominal_kwh":80,"capacity_history":[{"cycle":0,"measured_kwh":80},{"cycle":100,"measured_kwh":76}],
+  "distance_km":10,"interval_seconds":60,"telemetry":[{"voltage":400,"current":50}],
+  "max_gap_seconds":60,
+  "timed_telemetry":[
+    {"time":0,"voltage":400,"current":50,"odometer_km":100},
+    {"time":30,"voltage":400,"current":50,"odometer_km":100.5},
+    {"time":60,"voltage":400,"current":-50,"odometer_km":101},
+    {"time":200,"voltage":400,"current":0,"odometer_km":103},
+    {"time":230,"voltage":400,"current":25,"odometer_km":103.5}
+  ]
+}

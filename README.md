@@ -52,6 +52,26 @@ flowchart TD
     N --> O
 ```
 
+## Irregular samples and regenerative energy
+
+The original equal-interval calculation remains useful for fixed-rate telemetry. [`telemetry_energy.py`](telemetry_energy.py) accepts strictly increasing timestamps, voltage, signed current and a nondecreasing odometer. Power is `voltage * current`. It linearly interpolates power between adjacent readings and integrates the trapezoid; when power crosses zero, the interval is split into two triangles so positive draw and negative regenerative energy are both retained instead of cancelling before measurement.
+
+```sh
+python report_cli.py --input examples/irregular-telemetry.json
+```
+
+The [synthetic irregular telemetry](examples/irregular-telemetry.json) includes one 140-second gap above the configured 60-second maximum. The engine marks it missing rather than inventing energy consumption. It integrates 90 seconds across 1.5 km of valid intervals:
+
+| Quantity | Result |
+| --- | ---: |
+| Draw | 0.25 kWh |
+| Regenerated | 0.04166667 kWh |
+| Net | 0.20833333 kWh |
+| Coverage | 39.13% of observed duration |
+| Net energy per 100 km (covered distance only) | 13.888889 kWh |
+
+The report includes each interval, gap count, sampled peak draw/regen power and coverage. `net_kwh_per_100km` is `null` when covered distance is zero. Timestamp and odometer checks, bidirectional zero crossings and gap behavior are tested. These are numerical demonstration inputs and an assumed linear power interpolation, not calibrated battery or vehicle safety measurements.
+
 ## Interpretation limits
 
 The linear extrapolation is not a validated battery-health prediction. Temperature, chemistry, load profiles, uncertainty and calibration are outside this model.
@@ -66,7 +86,7 @@ cd ev-battery-health
 python report_cli.py --input examples/scenario.json --output report.json
 ```
 
-The report prints to stdout; `--output` also saves JSON.
+The report prints UTF-8 JSON; `--output` also saves it.
 
 ## Implementation entry points
 
@@ -99,7 +119,7 @@ python batch_runner.py examples/batch.json --workers 2
 ```
 
 - Read: `GET /api/info`, `GET /api/scenario`
-- Execute: `POST /api/run`, `POST /api/batch` (body: `{"items": [...], "workers": 2}`)
+- Execute: `POST /api/run`, `POST /api/batch` (body: `{"items": [...], "workers": 2}`). POST request bodies are limited to 256 KiB, with a five-second socket read timeout.
 - Batch: ID + scenario per entry; 16 items, 4 workers maximum. Ordered results, isolated failures, successful-input SHA-256 fingerprints.
 
 Raw HTTP request in PowerShell:
@@ -130,4 +150,5 @@ python test_server.py
 python test_degradation_forecast.py
 python test_client.py
 python test_batch_runner.py
+python test_timed_energy.py
 ```
