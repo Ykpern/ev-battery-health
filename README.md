@@ -8,20 +8,33 @@ Capacity history and trip energy describe different aspects of battery behaviour
 
 The battery model calculates state of health as measured capacity divided by nominal capacity and integrates voltage-current samples over time for kWh. The forecast module fits a least-squares line over cycle index and SOH, reports fit error and extrapolates a sample 100 cycles beyond the latest observation.
 
+### Capacity trend and energy calculation
+
+The primary report integrates trip energy; the separate regression fits SOH observations and handles insufficient or non-distinct cycle data.
+
 ```mermaid
 flowchart TD
-    A["Battery capacity and telemetry"]
-    B["Calculate SOH and trip energy"]
-    C["Fit cycle degradation trend"]
-    D["Energy and capacity forecast"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Nominal capacity and sample telemetry"] --> B["Calculate SOH from measured capacity"]
+    A --> C["Integrate voltage times current over seconds"]
+    C --> D["Trip kWh and kWh per 100 km"]
+    B --> E{"At least two capacity observations?"}
+    E -->|No| F["Forecast unavailable"]
+    E -->|Yes| G{"Distinct cycle indices?"}
+    G -->|No| X["Reject invalid regression input"]
+    G -->|Yes| H["Fit least-squares slope and intercept"]
+    H --> I["Calculate residual RMSE"]
+    H --> J["Forecast at last cycle plus 100"]
+    H --> K{"Negative slope?"}
+    K -->|Yes| L["Estimate cycle at 80 percent SOH"]
+    K -->|No| M["No 80 percent crossing estimate"]
+    I --> N["Degradation forecast"]
+    J --> N
+    L --> N
+    M --> N
+    F --> N
+    D --> O["Combined battery report"]
+    N --> O
 ```
-
-The two branches use the same input. `degradation_forecast.py` contributes its own findings to the report assembled by `battery_report.py`, so the results can be inspected side by side.
 
 ## Getting started
 
