@@ -1,0 +1,58 @@
+[
+  {
+    "id": "baseline",
+    "scenario": {
+      "nominal_kwh": 80,
+      "capacity_history": [
+        {
+          "cycle": 0,
+          "measured_kwh": 80
+        },
+        {
+          "cycle": 100,
+          "measured_kwh": 76
+        }
+      ],
+      "distance_km": 10,
+      "interval_seconds": 60,
+      "telemetry": [
+        {
+          "voltage": 400,
+          "current": 50
+        },
+        {
+          "voltage": 400,
+          "current": 50
+        }
+      ]
+    }
+  },
+  {
+    "id": "repeat",
+    "scenario": {
+      "nominal_kwh": 80,
+      "capacity_history": [
+        {
+          "cycle": 0,
+          "measured_kwh": 80
+        },
+        {
+          "cycle": 100,
+          "measured_kwh": 76
+        }
+      ],
+      "distance_km": 10,
+      "interval_seconds": 60,
+      "telemetry": [
+        {
+          "voltage": 400,
+          "current": 50
+        },
+        {
+          "voltage": 400,
+          "current": 50
+        }
+      ]
+    }
+  }
+]
